@@ -1,4 +1,4 @@
-import mysql from "mysql2";
+import mysql from "mysql2/promise";
 import config from "./config.js";
 
 const db = mysql.createPool({
@@ -7,6 +7,8 @@ const db = mysql.createPool({
   connectionLimit: 10,
   queueLimit: 0,
 });
+
+
 
 db.getConnection((error, connection) => {
   if (error) {

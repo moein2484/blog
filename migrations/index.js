@@ -1,35 +1,32 @@
-import db from "../db";
+import db from "../db.js";
 import fs from "fs";
 import path from "path";
-
-const migrate = () => {
-  const createUsersTableSql = fs.readFileSync(
-    path.resolve(__dirname, "./users-ddl.sql"),
-    "utf-8",
-  );
-
-  const createArticlesTableSql = fs.readFileSync(
-    path.resolve(__dirname, "./articles-ddl.sql"),
-    "utf-8",
-  );
-
-  const createTagsTableSql = fs.readFileSync(
-    path.resolve(__dirname, "./tags-ddl.sql"),
-    "utf-8",
-  );
-
-  const createArticlesTagsTableSql = fs.readFileSync(
-    path.resolve(__dirname, "./articles-tags-ddl.sql"),
-    "utf-8",
-  );
+import { fileURLToPath } from "url";
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const migrate = async () => {
+  const migrations = [
+    "users-ddl.sql",
+    "articles-ddl.sql",
+    "tags-ddl.sql",
+    "articles-tags-ddl.sql",
+  ];
 
   try {
-    db.query(createUsersTableSql);
-    db.query(createArticlesTableSql);
-    db.query(createTagsTableSql);
-    db.query(createArticlesTagsTableSql);
+    for (const file of migrations) {
+      const sql = fs.readFileSync(path.resolve(__dirname, file), "utf-8");
+
+      await db.query(sql);
+
+      console.log(`${file} migrated successfully!`);
+    }
+
+    console.log("All migrations completed successfully!");
   } catch (err) {
-    throw err;
+    console.error("Migration Error:", err);
+    process.exitCode = 1;
+  } finally {
+    await db.end();
   }
 };
 
