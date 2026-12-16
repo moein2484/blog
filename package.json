@@ -5,7 +5,8 @@
   "type": "module" ,
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "migrate": "node migrations/index.js"
+    "migrate": "node migrations/index.js" ,
+    "dev": "dotenv -e .env nodemon server.js"
   },
   "keywords": [],
   "author": "",
